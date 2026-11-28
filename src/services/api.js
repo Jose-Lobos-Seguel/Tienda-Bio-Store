@@ -1,4 +1,4 @@
-const API = import.meta.env.VITE_API_URL || "http://localhost:8080";
+const API = import.meta.env.VITE_API_URL
 
 async function pedir(ruta, opciones) {
     let respuesta;
@@ -43,6 +43,14 @@ export function putApi(ruta, datos) {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(datos),
+    });
+}
+
+export function patchApi(ruta, datos) {
+    return pedir(ruta, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: datos !== undefined ? JSON.stringify(datos) : undefined,
     });
 }
 

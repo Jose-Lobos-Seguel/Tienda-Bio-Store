@@ -29,3 +29,7 @@
 #root {
     width: 100%;
 }
+
+body {
+    background-color: rgb(251, 238, 238);
+}

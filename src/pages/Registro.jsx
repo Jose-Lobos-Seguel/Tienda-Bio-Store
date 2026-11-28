@@ -1,51 +1,72 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Container from "../components/atoms/Container";
 import Button from "../components/atoms/Button";
-import { crearUsuario, buscarPorCorreo } from "../data/UsuariosBD";
+import { crearUsuario } from "../services/usuarioService";
+import { listarRoles } from "../services/rolService";
 import Text from "../components/atoms/Text";
 
 function Registro() {
     const navigate = useNavigate();
-    const [usuario, setUsuario] = useState("");
+    const [nombre, setNombre] = useState("");
     const [correo, setCorreo] = useState("");
+    const [telefono, setTelefono] = useState("");
     const [contraseña, setContraseña] = useState("");
     const [repetir, setRepetir] = useState("");
+    const [rolId, setRolId] = useState("");
     const [error, setError] = useState("");
 
-    const handleRegistro = (event) => {
-    event.preventDefault();
+    useEffect(() => {
+        listarRoles().then((roles) => {
+            for (const r of roles) {
+                if (r.nombreRol == "usuario") {
+                    setRolId(r.id);
+                }
+            }
+        });
+    }, []);
 
-    if (usuario == "" || correo == "" || contraseña == "") {
-        setError("Completa todos los campos");
-        return;
-    }
-    if (!correo.includes("@")) {
-        setError("Correo inválido");
-        return;
-    }
-    if (contraseña.length < 8) {
-        setError("La contraseña debe tener al menos 8 caracteres");
-        return;
-    }
-    if (contraseña !== repetir) {
-        setError("Las contraseñas no coinciden");
-        return;
-    }
-    if (buscarPorCorreo(correo)) {
-        setError("Ese correo ya está registrado");
-        return;
-    }
+    const handleRegistro = async (event) => {
+        event.preventDefault();
 
-    crearUsuario({
-        usuario: usuario,
-        correo: correo,
-        contraseña: contraseña,
-        tipo: "usuario",
-    });
+        if (nombre == "" || correo == "" || telefono == "" || contraseña == "") {
+            setError("Completa todos los campos");
+            return;
+        }
+        if (!correo.includes("@")) {
+            setError("Correo inválido");
+            return;
+        }
+        if (telefono.length != 8) {
+            setError("El teléfono debe tener 8 dígitos");
+            return;
+        }
+        if (contraseña.length < 8 || contraseña.length > 30) {
+            setError("La contraseña debe tener entre 8 y 30 caracteres");
+            return;
+        }
+        if (contraseña != repetir) {
+            setError("Las contraseñas no coinciden");
+            return;
+        }
+        if (rolId == "") {
+            setError("No se pudo cargar el rol, intenta de nuevo");
+            return;
+        }
 
-    alert("Cuenta creada. Ahora puedes iniciar sesión");
-    navigate("/login");
+        try {
+            await crearUsuario({
+                nombre: nombre,
+                email: correo,
+                password: contraseña,
+                numeroTelefonico: telefono,
+                rolId: rolId,
+            });
+            alert("Cuenta creada. Ahora puedes iniciar sesión");
+            navigate("/login");
+        } catch (e) {
+            setError(e.message);
+        }
     };
 
     return (
@@ -55,15 +76,21 @@ function Registro() {
                 <form onSubmit={handleRegistro} className="login-form">
                     <input
                     type="text"
-                    placeholder="Nombre de usuario"
-                    value={usuario}
-                    onChange={(e) => setUsuario(e.target.value)}
+                    placeholder="Nombre"
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
                     />
                     <input
                     type="text"
                     placeholder="Correo"
                     value={correo}
                     onChange={(e) => setCorreo(e.target.value)}
+                    />
+                    <input
+                    type="text"
+                    placeholder="Teléfono (8 dígitos)"
+                    value={telefono}
+                    onChange={(e) => setTelefono(e.target.value)}
                     />
                     <input
                     type="password"
@@ -78,7 +105,7 @@ function Registro() {
                     onChange={(e) => setRepetir(e.target.value)}
                     />
 
-                    {error && <p className="login-error">{error}</p>}
+                    {error && <Text className="login-error">{error}</Text>}
 
                     <Button type="submit" className="btn">Registrarme</Button>
                 </form>
