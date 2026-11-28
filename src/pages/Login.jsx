@@ -30,7 +30,7 @@ function Login() {
             rolId: datos.rolId,
         }));
 
-        if (datos.rolId == "admin") {
+        if (datos.rolId == 2) {
             navigate("/admin");
         } else {
             navigate("/");
@@ -58,7 +58,7 @@ function Login() {
                 onChange={(e) => setContraseña(e.target.value)}
             />
 
-            {error && <p className="login-error">{error}</p>}
+            {error && <Text className="login-error">{error}</Text>}
 
             <Button type="submit" className="btn">Entrar</Button>
             <Text>No tienes cuenta? <Link to="/registro">Crear cuenta</Link></Text>

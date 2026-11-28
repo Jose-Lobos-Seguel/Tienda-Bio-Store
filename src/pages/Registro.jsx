@@ -49,10 +49,6 @@ function Registro() {
             setError("Las contraseñas no coinciden");
             return;
         }
-        if (rolId == "") {
-            setError("No se pudo cargar el rol, intenta de nuevo");
-            return;
-        }
 
         try {
             await crearUsuario({
