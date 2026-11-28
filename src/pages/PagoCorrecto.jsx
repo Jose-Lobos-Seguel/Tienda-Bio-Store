@@ -1,16 +1,23 @@
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Container from "../components/atoms/Container";
 import Button from "../components/atoms/Button";
-import ResumenOrden from "../components/organisms/ResumenOrden";
-import { obtenerOrden } from "../data/OrdenesBD";
 import Text from "../components/atoms/Text";
+import { obtenerVenta } from "../services/ventaService";
 
 function PagoCorrecto() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const orden = obtenerOrden(id);
+    const [venta, setVenta] = useState(null);
+    const [cargando, setCargando] = useState(true);
 
-    if (!orden) {
+    useEffect(() => {
+        obtenerVenta(id)
+        .then((data) => setVenta(data))
+        .catch(() => setVenta(null));
+        }, [id]);
+
+    if (!venta) {
         return (
         <Container className="my-5">
             <Text variant="h2">Orden no encontrada</Text>
@@ -18,14 +25,38 @@ function PagoCorrecto() {
         );
     }
 
+    useEffect(() => {
+        obtenerVenta(id)
+            .then((data) => {
+                setVenta(data);
+                setCargando(false);
+            })
+            .catch(() => {
+                setVenta(null);
+                setCargando(false);
+            });
+    }, [id]);
+
+    if (cargando) {
+        return (
+            <Container className="my-5">
+                <Text>Cargando</Text>
+            </Container>
+        );
+    }
+
     return (
-    <Container className="my-5">
+        <Container className="my-5">
         <div className="caja caja-pago">
-            <Text variant="h2">Se ha realizado la compra con Exito, Su numero de boleta: {orden.id}</Text>
-            <ResumenOrden orden={orden} />
-            <Button className="btn" onClick={() => navigate("/products")}>Seguir comprando</Button>
+            <Text variant="h2">
+            Se ha realizado la compra con exito, Su numero de boleta: {venta.id}
+            </Text>
+            <Text className="carrito-total">Total: ${venta.total}</Text>
+            <Button className="btn" onClick={() => navigate("/products")}>
+            Seguir comprando
+            </Button>
         </div>
-    </Container>
+        </Container>
     );
 }
 

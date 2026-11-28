@@ -9,11 +9,13 @@ import Text from "../components/atoms/Text";
 
 function Admin() {
     const navigate = useNavigate();
-    const usuario = JSON.parse(localStorage.getItem("usuario"));
+    const usuario = JSON.parse(localStorage.getItem("usuario") || "null");
+    const rol = (usuario?.nombreRol || "").toLowerCase();
 
-    if (!usuario || usuario.tipo !== "admin") {
+    if (!usuario || rol !== "admin") {
         return <Navigate to="/login" />;
     }
+
     const handleSalir = () => {
         localStorage.removeItem("usuario");
         navigate("/login");
@@ -24,7 +26,7 @@ function Admin() {
             content:(
                 <div>
                     <h2>Resumen General</h2>
-                    <p>Bienvenido, {usuario.usuario}.</p>
+                    <p>Bienvenido, {usuario.nombre}.</p>
                 </div>
             )
         },

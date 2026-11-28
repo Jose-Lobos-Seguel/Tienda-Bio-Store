@@ -2,8 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import Container from "../components/atoms/Container";
 import Button from "../components/atoms/Button";
-import usuarios from "../data/Usuarios";
-import { obtenerUsuarios } from "../data/UsuariosBD";
+import { iniciarSesion } from "../services/usuarioService";
 import Text from "../components/atoms/Text"
 
 function Login() {
@@ -12,28 +11,33 @@ function Login() {
     const [contraseña, setContraseña] = useState("");
     const [error, setError] = useState("");
 
-    const handleLogin = (event) => {
-        event.preventDefault();
+    const handleLogin = async (event) => {
+    event.preventDefault();
 
-        const usuarios = obtenerUsuarios();
-
-        const usuario = usuarios.find(
-        (u) => u.correo == correo && u.contraseña == contraseña
-        );
-
-        if (!usuario) {
-        setError("Correo o contraseña incorrectos");
+    if (correo == "" || contraseña == "") {
+        setError("Completa todos los campos");
         return;
-        }
+    }
 
-        localStorage.setItem("usuario", JSON.stringify(usuario));
+    try {
+        const datos = await iniciarSesion(correo, contraseña);
 
-        if (usuario.tipo == "admin") {
-        navigate("/admin");
+        localStorage.setItem("usuario", JSON.stringify({
+            id: datos.id,
+            nombre: datos.nombre,
+            email: datos.email,
+            nombreRol: datos.nombreRol,
+        }));
+
+        if (datos.nombreRol == "admin") {
+            navigate("/admin");
         } else {
-        navigate("/");
+            navigate("/");
         }
-    };
+    } catch (e) {
+        setError(e.message);
+    }
+};
 
     return (
         <Container className="my-5">
