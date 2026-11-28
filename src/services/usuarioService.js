@@ -4,8 +4,12 @@ export function listarUsuarios() {
     return getApi("/api/usuarios");
 }
 
-export function iniciarSesion(email, password) {
-    return postApi("/api/usuarios/login", { email: email, password: password });
+export async function iniciarSesion(email, password) {
+    const valido = await postApi("/api/usuarios/login", { email: email, password: password });
+    if (valido != true) {
+        throw new Error("Correo o contraseña incorrectos");
+    }
+    return getApi("/api/usuarios/" + encodeURIComponent(email));
 }
 
 export function crearUsuario(datos) {

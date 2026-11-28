@@ -84,7 +84,6 @@ function Products() {
                         <ProductCard
                             key={product.id}
                             product={product}
-                            onAgregar={handleAgregarCarrito}
                         />
                     ))}
                 </Row>
