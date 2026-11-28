@@ -1,4 +1,4 @@
-const API = import.meta.env.VITE_API_URL
+const API = "https://bio-store-backend.onrender.com"
 
 async function pedir(ruta, opciones) {
     let respuesta;
