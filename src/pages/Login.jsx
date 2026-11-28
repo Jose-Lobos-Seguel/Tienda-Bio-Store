@@ -27,9 +27,10 @@ function Login() {
             nombre: datos.nombre,
             email: datos.email,
             nombreRol: datos.nombreRol,
+            rolId: datos.rolId,
         }));
 
-        if (datos.nombreRol == "admin") {
+        if (datos.rolId == "admin") {
             navigate("/admin");
         } else {
             navigate("/");

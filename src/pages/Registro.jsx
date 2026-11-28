@@ -60,7 +60,7 @@ function Registro() {
                 email: correo,
                 password: contraseña,
                 numeroTelefonico: telefono,
-                rolId: rolId,
+                rolId: 1,
             });
             alert("Cuenta creada. Ahora puedes iniciar sesión");
             navigate("/login");

@@ -12,9 +12,9 @@ function Admin() {
     const usuario = JSON.parse(localStorage.getItem("usuario") || "null");
     const rol = (usuario?.nombreRol || "").toLowerCase();
 
-    if (!usuario || rol !== "admin") {
-        return <Navigate to="/login" />;
-    }
+    if (!usuario || usuario.rolId != 2) {
+    return <Navigate to="/login" />;
+}
 
     const handleSalir = () => {
         localStorage.removeItem("usuario");
