@@ -143,7 +143,7 @@ function Pago() {
                     <input type="text" placeholder="Número" value={numero}
                         onChange={(e) => setNumero(e.target.value)} />
 
-                    <select value={regionId}
+                    <select className="form-pago select" value={regionId}
                         onChange={(e) => { setRegionId(e.target.value); setComunaId(""); }}>
                         <option value="">Selecciona una región</option>
                         {regiones.map((r) => (
@@ -151,7 +151,8 @@ function Pago() {
                         ))}
                     </select>
 
-                    <select value={comunaId} onChange={(e) => setComunaId(e.target.value)}>
+                    <select className="form-pago select" value={comunaId}
+                        onChange={(e) => setComunaId(e.target.value)}>
                         <option value="">Selecciona una comuna</option>
                         {comunasDeLaRegion.map((c) => (
                             <option key={c.id} value={c.id}>{c.nombreComuna}</option>
