@@ -76,9 +76,14 @@
     margin-top: 24px;
 }
 
-.form-pago input,
-.form-pago select{
+.form-pago input{
     padding: 10px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+.form-pago select{
+    padding: 2px;
     border: 1px solid #ccc;
     font-size: 16px;
 }
