@@ -32,10 +32,3 @@
     color: #aaa;
     font-size: 14px;
 }
-
-.categoria-botones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 24px;
-}
