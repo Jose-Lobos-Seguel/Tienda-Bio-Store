@@ -6,6 +6,7 @@ import {
   crearProducto,
   actualizarProducto,
   eliminarProducto,
+  crearImagen,
 } from "../../services/productoService";
 import { listarFranquicias } from "../../services/franquiciaService";
 
@@ -44,8 +45,12 @@ function ProductosAdmin() {
   const handleGuardar = async (event) => {
     event.preventDefault();
 
-    if (name == "" || description == "" || price == "" || stock == "" || franquiciaId == "" || image == "") {
+    if (name == "" || description == "" || price == "" || stock == "" || franquiciaId == "") {
       setError("Completa todos los campos");
+      return;
+    }
+    if (editandoId == null && image == "") {
+      setError("Debes ingresar el link de la imagen");
       return;
     }
     if (isNaN(price) || isNaN(stock)) {
@@ -79,6 +84,9 @@ function ProductosAdmin() {
         await crearProducto(producto);
       } else {
         await actualizarProducto(editandoId, producto);
+        if (image != "") {
+          await crearImagen(editandoId, image, name);
+        }
       }
       cargarProductos();
       limpiarFormulario();
@@ -92,7 +100,7 @@ function ProductosAdmin() {
     setName(producto.name);
     setDescription(producto.description);
     setPrice(producto.price);
-    setImage(producto.image);
+    setImage("");
     setFranquiciaId(producto.franquiciaId);
     setStock(producto.stock);
     setError("");

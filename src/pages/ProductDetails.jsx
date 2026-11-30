@@ -14,31 +14,19 @@ function ProductDetails() {
     const [cargando, setCargando] = useState(true);
 
     useEffect(() => {
-        obtenerProducto(id)
-            .then((p) => setProduct(p))
-            .catch(() => setProduct(null));
-    }, [id]);
-
-    useEffect(() => {
     obtenerProducto(id)
-        .then((p) => {
-            setProduct(p);
-            setCargando(false);
-        })
-        .catch(() => {
-            setProduct(null);
-            setCargando(false);
-        });
+        .then(setProduct)
+        .catch(() => setProduct(null))
+        .finally(() => setCargando(false));
 }, [id]);
 
-    if (!product) {
-        return (
-            <Container className="my-5">
-                <Text variant="h1">Producto no encontrado</Text>
-                <Button className="btn" onClick={() => navigate("/products")}>Volver</Button>
-            </Container>
-        );
-    }
+if (cargando) {
+    return (
+        <Container className="my-5">
+            <Text>Cargando</Text>
+        </Container>
+    );
+}
 
     const stock = product.stock ?? 0;
 
@@ -47,7 +35,7 @@ function ProductDetails() {
         const usuarioId = usuario?.id;
 
         if (!usuarioId) {
-            alert("Debes iniciar sesión para agregar productos al carrito");
+            alert("Debes iniciar sesiÃ³n para agregar productos al carrito");
             return;
         }
 
