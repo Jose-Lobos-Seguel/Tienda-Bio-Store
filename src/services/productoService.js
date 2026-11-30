@@ -1,11 +1,6 @@
 import { getApi, postApi, putApi, delApi } from "./api";
 
-function aTienda(p) {
-    let imagen = "";
-    if (p.imagenes && p.imagenes.length > 0) {
-        imagen = p.imagenes[0];
-    }
-
+function aTienda(p, imagen) {
     return {
         id: p.id,
         name: p.nombreProducto,
@@ -27,26 +22,54 @@ function aBackend(p) {
         stockProducto: Number(p.stock),
         productoActivo: true,
         franquiciaId: Number(p.franquiciaId),
-        imagenes: [p.image],
     };
+}
+
+async function obtenerImagen(productoId) {
+    try {
+        const imagenes = await getApi("/api/imagenes/producto/" + productoId);
+        if (imagenes && imagenes.length > 0) {
+            return imagenes[0].urlImagen;
+        }
+    } catch (e) {
+    }
+    return "";
 }
 
 export async function listarProductos() {
     const lista = await getApi("/api/productos");
     const productos = [];
     for (const p of lista) {
-        productos.push(aTienda(p));
+        const imagen = await obtenerImagen(p.id);
+        productos.push(aTienda(p, imagen));
     }
     return productos;
 }
 
 export async function obtenerProducto(id) {
     const p = await getApi("/api/productos/" + id);
-    return aTienda(p);
+    const imagen = await obtenerImagen(p.id);
+    return aTienda(p, imagen);
 }
 
-export function crearProducto(p) {
-    return postApi("/api/productos", aBackend(p));
+export async function crearProducto(p) {
+    const nuevo = await postApi("/api/productos", aBackend(p));
+    if (p.image) {
+        await postApi("/api/imagenes", {
+            urlImagen: p.image,
+            textoAlternativo: p.name,
+            productoId: nuevo.id,
+        });
+    }
+    return nuevo;
+}
+
+export function crearImagen(productoId, url, nombre) {
+    return postApi("/api/imagenes", {
+        urlImagen: url,
+        textoAlternativo: nombre,
+        productoId: productoId,
+    });
 }
 
 export function actualizarProducto(id, p) {
