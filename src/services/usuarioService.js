@@ -9,7 +9,7 @@ export async function iniciarSesion(email, password) {
     if (valido != true) {
         throw new Error("Correo o contraseña incorrectos");
     }
-    return getApi("/api/usuarios/" + encodeURIComponent(email));
+    return getApi("/api/usuarios/correo/" + encodeURIComponent(email));
 }
 
 export function crearUsuario(datos) {
