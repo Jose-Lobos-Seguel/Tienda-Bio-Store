@@ -6,18 +6,19 @@ import ProductosAdmin from "../components/organisms/ProductsAdmin";
 import OrdenesAdmin from "../components/organisms/OrdenesAdmin";
 import UsuariosAdmin from "../components/organisms/UsuariosAdmin";
 import Text from "../components/atoms/Text";
+import { obtenerSesion, cerrarSesion, obtenerToken } from "../services/sesionService";
+
 
 function Admin() {
     const navigate = useNavigate();
-    const usuario = JSON.parse(localStorage.getItem("usuario") || "null");
-    const rol = (usuario?.nombreRol || "").toLowerCase();
+    const usuario = obtenerSesion();
 
-    if (!usuario || usuario.rolId != 2) {
-    return <Navigate to="/login" />;
-}
+    if (!usuario || usuario.rolId != 2 || !obtenerToken()) {
+        return <Navigate to="/login" />;
+    }
 
     const handleSalir = () => {
-        localStorage.removeItem("usuario");
+        cerrarSesion();
         navigate("/login");
     };
 
@@ -25,8 +26,8 @@ function Admin() {
         {id: "dashboard", label: "Panel principal",
             content:(
                 <div>
-                    <h2>Resumen General</h2>
-                    <p>Bienvenido, {usuario.nombre}.</p>
+                    <Text variant="h2">Resumen General</Text>
+                    <Text>Bienvenido, {usuario.nombre}.</Text>
                 </div>
             )
         },

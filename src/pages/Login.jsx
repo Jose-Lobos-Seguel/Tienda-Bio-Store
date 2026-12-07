@@ -4,6 +4,7 @@ import Container from "../components/atoms/Container";
 import Button from "../components/atoms/Button";
 import { iniciarSesion } from "../services/usuarioService";
 import Text from "../components/atoms/Text"
+import { guardarSesion } from "../services/sesionService";
 
 function Login() {
     const navigate = useNavigate();
@@ -21,16 +22,9 @@ function Login() {
 
     try {
         const datos = await iniciarSesion(correo, contraseña);
+        guardarSesion(datos.token, datos.usuario);
 
-        localStorage.setItem("usuario", JSON.stringify({
-            id: datos.id,
-            nombre: datos.nombre,
-            email: datos.email,
-            nombreRol: datos.nombreRol,
-            rolId: datos.rolId,
-        }));
-
-        if (datos.rolId == 2) {
+        if (datos.usuario.rolId == 2) {
             navigate("/admin");
         } else {
             navigate("/");
