@@ -1,11 +1,8 @@
 import { getApi, postApi } from "./api";
-import { cerrarSesion } from "./sesionService";
 
 export function listarUsuarios() {
     return getApi("/api/usuarios");
 }
-
-import { getApi, postApi } from "./api";
 
     export async function iniciarSesion(email, password) {
         const respuesta = await postApi("/api/usuarios/login", { email: email, password: password });
