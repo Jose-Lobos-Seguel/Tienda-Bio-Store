@@ -5,27 +5,21 @@ export function listarUsuarios() {
     return getApi("/api/usuarios");
 }
 
-export async function iniciarSesion(email, password) {
-    const respuesta = await postApi("/api/usuarios/login", { email: email, password: password });
-    localStorage.setItem("token", respuesta.token);
+import { getApi, postApi } from "./api";
 
-    try {
-        const u = await getApi("/api/usuarios/correo/" + encodeURIComponent(email));
+    export async function iniciarSesion(email, password) {
+        const respuesta = await postApi("/api/usuarios/login", { email: email, password: password });
 
         return {
             token: respuesta.token,
             usuario: {
-                id: u.id,
-                nombre: u.nombre,
-                email: u.email,
-                rolId: u.rolId,
-                nombreRol: u.nombreRol,
+                id: respuesta.id,
+                nombre: respuesta.nombre,
+                email: respuesta.email,
+                rolId: respuesta.rol,
+                nombreRol: respuesta.nombreRol,
             },
         };
-    } catch (e) {
-        cerrarSesion();
-        throw e;
-    }
 }
 
 export function crearUsuario(datos) {
