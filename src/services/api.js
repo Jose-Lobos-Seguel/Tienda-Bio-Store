@@ -1,11 +1,31 @@
-const API = "https://bio-store-backend.onrender.com"
+import { obtenerToken, cerrarSesion } from "./sesionService";
+
+const API = "https://bio-store-backend.onrender.com";
 
 async function pedir(ruta, opciones) {
+    const configuracion = opciones || {};
+    const cabeceras = configuracion.headers || {};
+
+    const token = obtenerToken();
+    if (token) {
+        cabeceras["Authorization"] = "Bearer " + token;
+    }
+    configuracion.headers = cabeceras;
+
     let respuesta;
     try {
-        respuesta = await fetch(API + ruta, opciones);
+        respuesta = await fetch(API + ruta, configuracion);
     } catch (e) {
         throw new Error("No se pudo conectar con el servidor");
+    }
+
+    if (respuesta.status == 401 && token) {
+        cerrarSesion();
+        throw new Error("Tu sesión expiró, inicia sesión de nuevo");
+    }
+
+    if (respuesta.status == 403) {
+        throw new Error(token ? "No tienes el permiso para realizar esta accion" : "Inicia sesión para continuar");
     }
 
     if (respuesta.status == 204) {
@@ -50,7 +70,7 @@ export function patchApi(ruta, datos) {
     return pedir(ruta, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: datos !== undefined ? JSON.stringify(datos) : undefined,
+        body: datos != undefined ? JSON.stringify(datos) : undefined,
     });
 }
 
