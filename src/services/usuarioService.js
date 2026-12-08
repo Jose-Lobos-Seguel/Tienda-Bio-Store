@@ -7,6 +7,10 @@ export function listarUsuarios() {
     export async function iniciarSesion(email, password) {
         const respuesta = await postApi("/api/usuarios/login", { email: email, password: password });
 
+        if (!respuesta || !respuesta.token) {
+            throw new Error("Correo o contraseña incorrectos");
+        }
+
         return {
             token: respuesta.token,
             usuario: {
