@@ -1,4 +1,5 @@
 import { getApi, postApi } from "./api";
+import { cerrarSesion } from "./sesionService";
 
 export function listarUsuarios() {
     return getApi("/api/usuarios");
@@ -6,17 +7,25 @@ export function listarUsuarios() {
 
 export async function iniciarSesion(email, password) {
     const respuesta = await postApi("/api/usuarios/login", { email: email, password: password });
+    localStorage.setItem("token", respuesta.token);
 
-    return {
-        token: respuesta.token,
-        usuario: {
-            id: respuesta.id,
-            nombre: respuesta.nombre,
-            email: respuesta.email,
-            rolId: respuesta.rolId,
-            nombreRol: respuesta.nombreRol,
-        },
-    };
+    try {
+        const u = await getApi("/api/usuarios/correo/" + encodeURIComponent(email));
+
+        return {
+            token: respuesta.token,
+            usuario: {
+                id: u.id,
+                nombre: u.nombre,
+                email: u.email,
+                rolId: u.rolId,
+                nombreRol: u.nombreRol,
+            },
+        };
+    } catch (e) {
+        cerrarSesion();
+        throw e;
+    }
 }
 
 export function crearUsuario(datos) {
